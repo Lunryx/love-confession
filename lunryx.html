@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Confession 💌</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        background: linear-gradient(-45deg, #ffdde1, #ee9ca7, #ffdde1, #fbc2eb);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+    }
+
+    @keyframes gradientBG {
+        0% {background-position:0% 50%;}
+        50% {background-position:100% 50%;}
+        100% {background-position:0% 50%;}
+    }
+
+    #container {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 30px 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        text-align: center;
+        max-width: 500px;
+        position: relative;
+    }
+
+    .message {
+        font-size: 1.2em;
+        margin: 20px 0;
+        min-height: 40px;
+        transition: all 0.3s ease;
+    }
+
+    input, button {
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        font-size: 1em;
+    }
+
+    button {
+        background: pink;
+        cursor: pointer;
+    }
+
+    .heart {
+        position: absolute;
+        font-size: 24px;
+        color: red;
+        animation: floatUp 5s linear infinite;
+        user-select: none;
+    }
+
+    @keyframes floatUp {
+        0% {transform: translateY(0) scale(1);}
+        50% {transform: translateY(-200px) scale(1.3);}
+        100% {transform: translateY(-400px) scale(1);}
+    }
+</style>
+</head>
+<body>
+<div id="container">
+    <div class="message" id="message">Hi! What's your name? 💌</div>
+    <input type="text" id="nameInput" placeholder="Type your name here">
+    <button onclick="startConfession()">Submit</button>
+</div>
+
+<script>
+let index = 0;
+let userName = "";
+
+const messages = [
+    (name) => `Hi ${name}... 😳`,
+    () => "I've been holding this in for a long time...",
+    () => "Every time I see you, I smile for no reason 😊",
+    () => "Simple moments with you feel so special 💖",
+    () => "And now I can't keep it anymore...",
+    () => "💘 I LIKE YOU 💘",
+    () => "Do you feel the same? (yes / no / maybe)"
+];
+
+function typeMessage(msg, callback){
+    const messageDiv = document.getElementById('message');
+    messageDiv.innerHTML = '';
+    let i = 0;
+    const interval = setInterval(() => {
+        messageDiv.innerHTML += msg[i];
+        i++;
+        if(i >= msg.length){
+            clearInterval(interval);
+            if(callback) callback();
+        }
+    }, 50);
+}
+
+function startConfession(){
+    const input = document.getElementById('nameInput');
+    if(input.value.trim() === "") return alert("Please enter your name!");
+    userName = input.value.trim();
+    input.style.display = 'none';
+    document.querySelector('button').style.display = 'none';
+    showNextMessage();
+}
+
+function showNextMessage(){
+    if(index < messages.length){
+        let msg = typeof messages[index] === "function" ? messages[index](userName) : messages[index];
+        typeMessage(msg, () => {
+            index++;
+            if(index === messages.length) showAnswerInput();
+            else setTimeout(showNextMessage, 1000);
+        });
+    }
+}
+
+function showAnswerInput(){
+    const container = document.getElementById('container');
+    const input = document.createElement('input');
+    input.id = 'answerInput';
+    input.placeholder = 'yes / no / maybe';
+    container.appendChild(input);
+
+    const btn = document.createElement('button');
+    btn.innerText = 'Submit';
+    btn.onclick = showAnswer;
+    container.appendChild(btn);
+}
+
+function showAnswer(){
+    const answer = document.getElementById('answerInput').value.toLowerCase();
+    const messageDiv = document.getElementById('message');
+
+    if(answer === 'yes'){
+        typeMessage("Yay! 🥰 I knew it! Let's make memories together! 💕", spawnHearts);
+    } else if(answer === 'maybe'){
+        typeMessage("Okay... I'll wait patiently 😌💖", spawnHearts);
+    } else {
+        typeMessage("No worries 😅 Friends forever! 💖", spawnHearts);
+    }
+
+    // Remove input after submitting
+    document.getElementById('answerInput').remove();
+    document.querySelector('#container button').remove();
+}
+
+function spawnHearts(){
+    const container = document.getElementById('container');
+    for(let i=0; i<20; i++){
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.innerText = '❤️';
+        heart.style.left = Math.random()*80 + '%';
+        heart.style.animationDuration = (3 + Math.random()*3) + 's';
+        container.appendChild(heart);
+    }
+}
+</script>
+</body>
+</html>
